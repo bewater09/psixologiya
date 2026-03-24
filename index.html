@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВНИМАНИЕ — Тест на внимательность</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e8ff47;
+    --accent2: #47ffd4;
+    --danger: #ff4747;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 16px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80vw;
+    height: 60vh;
+    background: radial-gradient(ellipse, rgba(232,255,71,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 620px;
+    animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .start-wrap { text-align: center; }
+
+  .start-badge {
+    display: inline-block;
+    background: rgba(232,255,71,0.1);
+    border: 1px solid rgba(232,255,71,0.25);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 32px;
+  }
+
+  .start-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 14vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #fff 30%, #888 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .start-subtitle {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .divider {
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 0 auto 32px;
+  }
+
+  .author-block { margin-bottom: 48px; }
+  .author-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .author-group {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #0a0a0f;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    box-shadow: 0 0 0 0 rgba(232,255,71,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(232,255,71,0.25);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: color 0.18s, border-color 0.18s, transform 0.18s;
+    margin-top: 16px;
+  }
+  .btn-secondary:hover {
+    color: var(--text);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-1px);
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .q-counter {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .q-text {
+    font-size: clamp(17px, 3vw, 22px);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .q-icon {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(232,255,71,0.08);
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-bottom: 14px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+    font-family: 'Manrope', sans-serif;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .option-btn:not(.disabled):hover {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.04);
+    transform: translateX(4px);
+  }
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.06);
+  }
+  .option-btn.disabled { cursor: default; }
+  .option-btn.disabled:not(.selected) { opacity: 0.45; }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    transition: background 0.18s, color 0.18s;
+  }
+  .option-btn.selected .option-letter {
+    background: var(--accent);
+    color: #0a0a0f;
+  }
+
+  .comment-box {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(71, 255, 212, 0.05);
+    border: 1px solid rgba(71, 255, 212, 0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent2);
+    animation: slideDown 0.35s cubic-bezier(0.22,1,0.36,1) forwards;
+    margin-top: -2px;
+  }
+  .comment-box.visible { display: flex; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .comment-arrow {
+    flex-shrink: 0;
+    font-size: 16px;
+    margin-top: 1px;
+  }
+
+  .action-wrap { text-align: center; }
+
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #0a0a0f;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 15px 32px;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+  }
+  .btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(232,255,71,0.2);
+  }
+  .btn-action:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .result-wrap { text-align: center; }
+
+  .result-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(232,255,71,0.08);
+    border: 1px solid rgba(232,255,71,0.2);
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+  }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 10vw, 80px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin: 24px 0 32px;
+    text-align: left;
+  }
+
+  .result-desc {
+    font-size: 16px;
+    font-weight: 400;
+    color: rgba(240,240,240,0.75);
+    line-height: 1.7;
+  }
+
+  .result-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .orb {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,255,71,0.18) 0%, transparent 70%);
+    margin: 0 auto 28px;
+    position: relative;
+  }
+  .orb::after {
+    content: '👁';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  @media (max-width: 480px) {
+    .q-card { padding: 22px 18px; }
+    .result-card { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="screen active" id="screen-start">
+    <div class="start-wrap">
+      <div class="start-badge">⚡ Психологический тест</div>
+      <div class="start-title">ВНИМАНИЕ</div>
+      <div class="start-subtitle">Моя тема — внимание</div>
+      <div class="divider"></div>
+      <div class="author-block">
+        <div class="author-name">Rahimov Ravshanbek</div>
+        <div class="author-group">204-А group</div>
+      </div>
+      <button class="btn-primary" onclick="startTest()">
+        Начать тест
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="q-counter" id="q-counter">Вопрос 1 / 15</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-icon">Вопрос</div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+
+    <div class="options-list" id="options-list"></div>
+
+    <div class="action-wrap">
+      <button class="btn-action" id="btn-action" disabled onclick="handleAction()">Ответить</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-result">
+    <div class="result-wrap">
+      <div class="orb"></div>
+      <div class="result-tag">Твой результат</div>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-card">
+        <div class="result-desc" id="result-desc"></div>
+      </div>
+      <div class="result-footer">
+        <button class="btn-primary" onclick="restartTest()">Пройти заново</button>
+        <button class="btn-secondary" onclick="restartTest()">↩ На главную</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Когда приходит уведомление на телефон во время важного дела...",
+    options: [
+      { label: "Сразу проверяю", score: -2, comment: "Раб системы 📱" },
+      { label: "Игнорирую",      score:  2, comment: "И ни разу не проверил? Ну-ну 😏" },
+      { label: "Потом проверю",  score:  1, comment: "Ладно, договорился сам с собой" }
+    ]
+  },
+  {
+    text: "Если кто-то рядом разговаривает, пока я слушаю лекцию...",
+    options: [
+      { label: "Отвлекаюсь на разговор",    score: -2, comment: "Минус лекция 👍" },
+      { label: "Игнорирую и слушаю лекцию", score:  2, comment: "Сомнительно, но ооокей" },
+      { label: "Слушаю оба одновременно",   score:  0, comment: "Иллюзия безопасности 😏" }
+    ]
+  },
+  {
+    text: "Когда нужно делать несколько дел одновременно...",
+    options: [
+      { label: "Мне легко", score: 1, comment: "Ну да, \"легко\" 😄" },
+      { label: "Тяжело",    score: 1, comment: "Зато честно" },
+      { label: "Путаюсь",   score: -2, comment: "Ну ладно, бывает" }
+    ]
+  },
+  {
+    text: "Когда читаю длинный текст...",
+    options: [
+      { label: "Полностью погружаюсь",   score:  2, comment: "Да лааадно 😏" },
+      { label: "Иногда отвлекаюсь",      score:  0, comment: "Вот это уже похоже на правду" },
+      { label: "Постоянно перечитываю",   score: -2, comment: "Классика жанра" }
+    ]
+  },
+  {
+    text: "Если меня отвлекли посреди задачи...",
+    options: [
+      { label: "Быстро возвращаюсь",     score:  2, comment: "+Реп" },
+      { label: "Сложно вернуться к делу", score: -1, comment: "Я так и думал…" },
+      { label: "Забываю, что делал",     score: -2, comment: "А что делал вообще? 😄" }
+    ]
+  },
+  {
+    text: "Когда задача сложная и долгая...",
+    options: [
+      { label: "Делаю до конца",          score:  2, comment: "Вымирающий вид человека" },
+      { label: "Бросаю",                  score: -2, comment: "Естественно, как иначе" },
+      { label: "Переключаюсь на другое",  score:  0, comment: "Переключился… и не вернулся?" }
+    ]
+  },
+  {
+    text: "Работать в шумном месте...",
+    options: [
+      { label: "Не могу сосредоточиться",          score: -2, comment: "Иди в тихое место 🤯" },
+      { label: "Могу полностью сосредоточиться",   score:  2, comment: "Ты что, робот?" },
+      { label: "Постепенно привыкаю",              score:  1, comment: "Ну хоть адаптируешься" }
+    ]
+  },
+  {
+    text: "Когда смотрю обучающее видео...",
+    options: [
+      { label: "Замечаю детали и анализирую", score:  2, comment: "Ты кого-то мне напоминаешь 🧐" },
+      { label: "Просто смотрю",               score:  0, comment: "Просто фон включил" },
+      { label: "Параллельно сижу в телефоне", score: -2, comment: "Видео идёт… ты нет" }
+    ]
+  },
+  {
+    text: "Во время однообразной работы...",
+    options: [
+      { label: "Держу внимание",     score:  2, comment: "Конечно…конечно…конечно…" },
+      { label: "Скучаю, но держусь", score:  0, comment: "Ну да, скучно же" },
+      { label: "Отвлекаюсь",        score: -2, comment: "Фокус вышел из чата" }
+    ]
+  },
+  {
+    text: "Разговариваю с человеком, параллельно смотрю в телефон...",
+    options: [
+      { label: "Успеваю делать оба",   score:  0, comment: "Итог: никто ничего не понимает" },
+      { label: "Теряю суть разговора", score: -2, comment: "Ещё и язык переплетается" },
+      { label: "Делаю по очереди",     score:  2, comment: "О, редкий адекват" }
+    ]
+  },
+  {
+    text: "Когда задачи быстро меняются...",
+    options: [
+      { label: "Легко переключаюсь", score:  2, comment: "Суетолог" },
+      { label: "Немного сложно",     score:  0, comment: "Это хорошо" },
+      { label: "Раздражает",         score: -2, comment: "Согласен" }
+    ]
+  },
+  {
+    text: "Читаю важный текст первый раз...",
+    options: [
+      { label: "Понимаю сразу",           score:  2, comment: "С первого раза? Серьёзно?" },
+      { label: "Иногда перечитываю",      score:  0, comment: "Жиза" },
+      { label: "Теряю нить повествования", score: -2, comment: "Мысль ушла за хлебом" }
+    ]
+  },
+  {
+    text: "На экзамене...",
+    options: [
+      { label: "Полностью сосредоточен",   score:  2, comment: "Вот так и надо" },
+      { label: "Нервничаю и теряю фокус",  score: -1, comment: "Надо было готовиться (морально)" },
+      { label: "Прыгаю между вопросами",   score:  0, comment: "Метод \"на удачу\". Спойлер — не поможет" }
+    ]
+  },
+  {
+    text: "Когда я устал...",
+    options: [
+      { label: "Внимание заметно падает", score: -1, comment: "Это наша тема, кстати" },
+      { label: "Стараюсь держаться",      score:  2, comment: "Почему?" },
+      { label: "Начинаю делать ошибки",    score: -2, comment: "Дальше — меньше" }
+    ]
+  },
+  {
+    text: "Когда смотришь что-то интересное...",
+    options: [
+      { label: "Полностью погружён",                      score:  2, comment: "Значит реально интересно" },
+      { label: "Параллельно сидишь в телефоне",           score: -2, comment: "Ну это современная болезнь" },
+      { label: "Иногда отвлекаешься, но возвращаешься",   score:  0, comment: "Интерес есть, но не до конца" }
+    ]
+  }
+];
+
+const results = [
+  {
+    min: 20, max: 30,
+    title: "The Dexter Morgan",
+    desc: "Ты слишком внимательный... Замечаешь каждую деталь, ничего не упускаешь, работаешь методично. Окружающим это может казаться пугающим. Возможно, ты и правда слишком внимателен для обычной жизни. Или просто хорошо притворяешься."
+  },
+  {
+    min: 10, max: 19,
+    title: "Нормик+",
+    desc: "В целом всё хорошо. Ты справляешься с большинством ситуаций, умеешь фокусироваться, хотя и бывают сбои. Твоё внимание — крепкий середнячок с потенциалом. Ещё немного работы над собой — и почти Декстер."
+  },
+  {
+    min: 0, max: 9,
+    title: "На чиле",
+    desc: "Как пойдёт... Иногда фокусируешься, иногда нет. Всё зависит от настроения, интереса и наличия телефона поблизости. Ты живёшь в режиме «сделаю потом», и иногда это даже работает."
+  },
+  {
+    min: -10, max: -1,
+    title: "Отвлёкся",
+    desc: "Только начал — и уже отвлёкся. Внимание есть, но оно постоянно куда-то уходит. Начинаешь с намерениями, а заканчиваешь в соцсетях. Но ты хотя бы осознаёшь проблему — это уже шаг."
+  },
+  {
+    min: -20, max: -11,
+    title: "Каша",
+    desc: "Мысли как суп — всё перемешано. Трудно сосредоточиться на чём-то одном, задачи копятся, детали теряются. Не то чтобы ты не стараешься... просто мозг решил жить своей жизнью."
+  },
+  {
+    min: -30, max: -21,
+    title: "Склероз",
+    desc: "Ты не отвлекаешься — ты просто изначально не фокусируешься. Зачем помнить, что делал, если можно начать заново? Жизнь в режиме вечного старта. С другой стороны, каждый день как первый — романтично, правда?"
+  }
+];
+
+const LETTERS = ['A', 'B', 'C'];
+
+let currentQ = 0;
+let score = 0;
+let selectedIdx = null;
+let answered = false;
+let commentBoxes = [];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = '';
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+function startTest() {
+  currentQ = 0;
+  score = 0;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  selectedIdx = null;
+  answered = false;
+  commentBoxes = [];
+
+  const q = questions[currentQ];
+  document.getElementById('q-counter').textContent = `Вопрос ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'flex';
+    wrapper.style.flexDirection = 'column';
+    wrapper.style.gap = '0';
+
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${LETTERS[i]}</span><span>${opt.label}</span>`;
+    btn.onclick = () => selectOption(i);
+    wrapper.appendChild(btn);
+
+    const comment = document.createElement('div');
+    comment.className = 'comment-box';
+    comment.innerHTML = `<span class="comment-arrow">💬</span><span>${opt.comment}</span>`;
+    wrapper.appendChild(comment);
+    commentBoxes.push(comment);
+
+    list.appendChild(wrapper);
+  });
+
+  const actionBtn = document.getElementById('btn-action');
+  actionBtn.textContent = 'Ответить';
+  actionBtn.disabled = true;
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  selectedIdx = idx;
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+
+  document.getElementById('btn-action').disabled = false;
+}
+
+function handleAction() {
+  if (!answered) {
+    if (selectedIdx === null) return;
+    answered = true;
+
+    document.querySelectorAll('.option-btn').forEach(btn => btn.classList.add('disabled'));
+
+    commentBoxes[selectedIdx].classList.add('visible');
+    score += questions[currentQ].options[selectedIdx].score;
+
+    const actionBtn = document.getElementById('btn-action');
+    actionBtn.textContent = currentQ < questions.length - 1 ? 'Следующий →' : 'Результат ✦';
+  } else {
+    if (currentQ < questions.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+}
+
+function showResult() {
+  const res = results.find(r => score >= r.min && score <= r.max) || results[results.length - 1];
+  document.getElementById('result-title').textContent = res.title;
+  document.getElementById('result-desc').textContent = res.desc;
+  showScreen('screen-result');
+}
+
+function restartTest() {
+  showScreen('screen-start');
+}
+</script>
+</body>
+</html>
